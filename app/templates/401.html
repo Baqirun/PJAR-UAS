@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Unauthorized - PJCloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center py-5">
+        <h1 class="display-1 text-danger fw-bold">401</h1>
+        <h4 class="fw-bold">Unauthorized</h4>
+        <p class="lead text-muted mt-3">{{ detail | default('You need to log in to access this page.') }}</p>
+        <a href="/login" class="btn btn-primary mt-3">Go to Login</a>
+    </div>
+</div>
+{% endblock %}

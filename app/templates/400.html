@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Bad Request - PJCloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center py-5">
+        <h1 class="display-1 text-warning fw-bold">400</h1>
+        <h4 class="fw-bold">Bad Request</h4>
+        <p class="lead text-muted mt-3">{{ detail | default('The request could not be processed due to invalid syntax or parameters.') }}</p>
+        <a href="/" class="btn btn-primary mt-3">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

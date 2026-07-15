@@ -1,75 +1,111 @@
-# 🚀 Secure File Transfer TUI (Tugas Akhir Pemrograman Jaringan)
+# PJCloud - Personal File Cloud Drive
 
-Aplikasi pemindah berkas (*file transfer*) berbasis arsitektur *Client-Server* yang memanfaatkan protokol transport **TCP**. Aplikasi ini dilengkapi dengan antarmuka TUI (Terminal User Interface) modern pada sisi *Client* menggunakan framework `Textual`, serta mendukung koneksi multi-client (*Multi-threaded*) di sisi *Server*.
+A monolithic web application built with **FastAPI** for college coursework on Network Programming.
 
----
+## Features
 
-## 🛠️ Prasyarat & Dependensi
+- User Registration & Login with password hashing (bcrypt)
+- Email Verification (simulated via console logs or real SMTP)
+- File Dashboard: Upload, Download, Delete files
+- Data Isolation: users can only access their own files
+- HTTP Error Pages (400, 401, 404, 500) with informative messages
+- Exception handling on file I/O and database operations
 
-Proyek ini dikembangkan menggunakan **Python >= 3.14** dan dikelola menggunakan paket manajer modern **uv**.
+## Tech Stack
 
-### Dependensi Utama:
-* `textual` (Untuk membangun antarmuka TUI pada Client)
-* `socket` & `threading` (Built-in Python untuk manajemen jaringan dan multi-thread)
+| Component      | Technology                     |
+|----------------|--------------------------------|
+| Framework      | FastAPI (Python)               |
+| Template Engine| Jinja2 + Bootstrap 5 (CDN)     |
+| Database       | SQLite + SQLAlchemy            |
+| Auth           | JWT (PyJWT) + bcrypt           |
+| Email          | SMTP (smtplib) with simulation mode |
+| Package Mgr    | uv (Astral)                    |
 
-
-1. **Pastikan Anda sudah menginstal `uv`**. Jika belum, instal via terminal/PowerShell:
-```bash
-   # Windows (PowerShell)
-   irm [https://astral.sh/uv/install.ps1](https://astral.sh/uv/install.ps1) | iex
-   
-   # Linux/macOS
-   curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
-
-```
-
-2. **Sinkronisasikan lingkungan virtual (`.venv`) dan dependensi**:
-Masuk ke direktori proyek `PJAR UAS/`, lalu jalankan perintah berikut untuk menginstal `textual` secara otomatis sesuai dengan `uv.lock`:
-```bash
-    uv sync
-```
-
-## 🚀 Cara Menjalankan Aplikasi
-
-Komunikasi jaringan membutuhkan Server untuk aktif terlebih dahulu sebelum Client mencoba terhubung.
-
-### 1. Jalankan Sisi Server
-
-Buka terminal baru, masuk ke direktori proyek, dan aktifkan Server:
-
-```bash
-uv run server.py
+## Project Structure
 
 ```
-
-* Server akan berjalan secara default di `0.0.0.0:5001`.
-* Semua berkas yang berhasil diterima akan disimpan secara otomatis di dalam folder `./server_storage/`.
-
-### 2. Jalankan Sisi Client
-
-Buka terminal terpisah, pastikan berada di direktori proyek, lalu aktifkan Client:
-
-```bash
-uv run client.py
-
+pjcloud/
+├── app/
+│   ├── __init__.py
+│   ├── main.py           # FastAPI app entry point
+│   ├── config.py         # Configuration via env vars
+│   ├── database.py       # SQLAlchemy engine & session
+│   ├── models.py         # User & File ORM models
+│   ├── auth.py           # Password hashing & JWT utils
+│   ├── email_service.py  # SMTP email sender
+│   ├── tpl.py            # Jinja2 templates setup
+│   └── routers/
+│       ├── auth.py       # /register, /login, /verify, /logout
+│       ├── files.py      # /dashboard, /upload, /download, /delete
+│       └── errors.py     # Custom HTTP error handlers
+│   └── templates/        # Jinja2 HTML templates (Bootstrap 5)
+├── uploads/              # User file storage (auto-created)
+├── static/               # Static assets
+├── .env                  # Environment variables
+├── .gitignore
+└── pyproject.toml        # Project config & dependencies
 ```
 
-* Antarmuka TUI interaktif akan terbuka di terminal Anda.
-* **Isi Parameter Pengiriman:**
-* **Server IP:** `127.0.0.1` (jika diuji di komputer yang sama)
-* **Server Port:** `5001`
-* **Path File:** Jalur lengkap ke file yang ingin dikirim (contoh: `dokumen.txt` atau `D:\tugas\skripsi.pdf`)
+## How to Run
 
+### Prerequisites
 
-* Klik tombol **"Kirim Berkas"**. Progress pengiriman akan bergerak secara *real-time*.
+- Python >= 3.11
+- [uv](https://docs.astral.sh/uv/) (package manager)
 
----
+### 1. Install dependencies
 
-## 📂 Struktur Protokol Komunikasi (Framing)
+```bash
+cd pjcloud
+uv sync
+```
 
-Aplikasi ini menggunakan aturan **Length-Prefixed Framing** di atas stream TCP untuk mencegah menyatunya metadata dan isi file:
+### 2. Configure environment
 
-1. **Header (4 Byte):** Client mengirimkan panjang karakter JSON metadata dalam bentuk integer *big-endian*.
-2. **Metadata (JSON):** Berisi informasi biner nama berkas (`filename`) dan ukuran total berkas (`filesize`).
-3. **Payload (Data Streaming):** Isi berkas dikirim bertahap menggunakan teknik chunking sebesar `4096 byte` per siklus hingga selesai.
-4. **Acknowledgment:** Server mengirimkan respon balik berupa status sukses/gagal berformat JSON sebelum soket ditutup.
+Edit `.env` to customize settings:
+
+- `SIMULATE_EMAIL=true` — prints verification links to console (no real SMTP needed)
+- Set `SIMULATE_EMAIL=false` and configure SMTP credentials for real email delivery
+- Change `SECRET_KEY` to a random value in production
+
+### 3. Run the server
+
+```bash
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Or simply:
+
+```bash
+uv run python -m app.main
+```
+
+### 4. Open the app
+
+Visit **http://localhost:8000** in your browser.
+
+## Usage Flow
+
+1. Register a new account
+2. Check the console (or your email inbox) for the verification link
+3. Click the verification link to activate your account
+4. Login with your credentials
+5. Upload, download, and delete files from the dashboard
+6. Logout when done
+
+## API Endpoints (Non-Exhaustive)
+
+| Method | Path              | Description          |
+|--------|-------------------|----------------------|
+| GET    | /                 | Landing page         |
+| GET    | /register         | Registration form    |
+| POST   | /register         | Create new user      |
+| GET    | /verify/{token}   | Verify email         |
+| GET    | /login            | Login form           |
+| POST   | /login            | Authenticate user    |
+| GET    | /logout           | Logout user          |
+| GET    | /dashboard        | File dashboard       |
+| POST   | /upload           | Upload a file        |
+| GET    | /download/{id}    | Download a file      |
+| POST   | /delete/{id}      | Delete a file        |

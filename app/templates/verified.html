@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Email Verified - PJCloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center py-5">
+        {% if success %}
+        <div class="display-1 text-success mb-3">&#10004;</div>
+        <h2 class="fw-bold text-success">Email Verified!</h2>
+        {% else %}
+        <div class="display-1 text-danger mb-3">&#10008;</div>
+        <h2 class="fw-bold text-danger">Verification Failed</h2>
+        {% endif %}
+        <p class="lead mt-3">{{ message }}</p>
+        <div class="mt-4">
+            <a href="/login" class="btn btn-primary">Go to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

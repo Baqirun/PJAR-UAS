@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error - PJCloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center py-5">
+        <h1 class="display-1 text-danger fw-bold">500</h1>
+        <h4 class="fw-bold">Internal Server Error</h4>
+        <p class="lead text-muted mt-3">{{ detail | default('Something went wrong on our end. Please try again later.') }}</p>
+        <a href="/" class="btn btn-primary mt-3">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

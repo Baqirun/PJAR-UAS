@@ -1,10 +1,10 @@
-# Python-generated files
 __pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
+*.py[cod]
 *.egg-info
-
-# Virtual environments
-.venv
+.env
+uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.DS_Store
